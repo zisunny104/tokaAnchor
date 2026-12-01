@@ -1,6 +1,6 @@
 name: tokaAnchor
 main: dev.toka.anchor.Main
-version: 0.2.19
+version: 0.2.20
 api: ["1.0.4"]
 load: POSTWORLD
 softdepend: [tokaDiscordLink]
