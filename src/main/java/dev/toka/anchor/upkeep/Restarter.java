@@ -25,6 +25,8 @@ public final class Restarter {
     private final int transferPort;
     private Instant target;
     private long announced = -1;
+    /** What an administrator said about the planned manual restart; null for the daily ones. */
+    private String reason;
     private cn.nukkit.scheduler.TaskHandler task;
 
     public Restarter(Main plugin, List<LocalTime> times, ZoneId zone, Set<Integer> steps, String transferAddress, int transferPort) {
@@ -54,7 +56,11 @@ public final class Restarter {
     /** The next restart, or empty when none is planned. */
     public synchronized Optional<Instant> target() { return Optional.ofNullable(target); }
 
-    public synchronized void restartIn(long seconds) {
+    public synchronized void restartIn(long seconds) { restartIn(seconds, null); }
+
+    /** Same with the reason that goes into the countdown (already cleaned, see RestartReason). */
+    public synchronized void restartIn(long seconds, String reason) {
+        this.reason = reason == null || reason.isBlank() ? null : reason;
         target = Instant.now().plusSeconds(Math.max(1, seconds));
         announced = -1;
     }
@@ -62,6 +68,7 @@ public final class Restarter {
     /** Drops the planned restart and goes back to the daily times. */
     public synchronized void cancel() {
         target = RestartPlan.next(times, zone, Instant.now()).orElse(null);
+        reason = null;
         announced = -1;
     }
 
@@ -74,12 +81,13 @@ public final class Restarter {
             if ((last || steps.contains((int) Math.min(left, Integer.MAX_VALUE))) && left != announced) {
                 announced = left;
                 String span = plugin.duration(null, left);
-                if (!last) plugin.broadcast("restart.countdown", span);
-                plugin.top("restart.top", plugin.duration(null, left));
+                if (!last) { if (reason == null) plugin.broadcast("restart.countdown", span); else plugin.broadcast("restart.countdownWhy", span, reason); }
+                if (reason == null) plugin.top("restart.top", plugin.duration(null, left)); else plugin.top("restart.topWhy", plugin.duration(null, left), reason);
             }
             return;
         }
         target = null;
+        reason = null;
         plugin.log("scheduledRestart");
         plugin.broadcast("restart.now");
         // Stop on the next tick so the last message is sent first.

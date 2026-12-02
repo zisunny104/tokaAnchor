@@ -9,6 +9,7 @@ import dev.toka.anchor.Main;
 import dev.toka.anchor.run.PendingRuns;
 import dev.toka.anchor.upkeep.Readable;
 import dev.toka.anchor.upkeep.RestartPlan;
+import dev.toka.anchor.upkeep.RestartReason;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
@@ -39,6 +40,11 @@ public final class AnchorCommand extends Command {
         addCommandParameters("list", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"list"}), CommandParameter.newType("page", true, CommandParamType.INT)});
         addCommandParameters("status", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"status"})});
         addCommandParameters("restartIn", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newType("seconds", CommandParamType.INT)});
+        // The reason is free text; the common ones are offered as a list in a second form.
+        addCommandParameters("restartWhy", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newType("seconds", CommandParamType.INT),
+                CommandParameter.newType("reason", true, CommandParamType.MESSAGE)});
+        addCommandParameters("restartPick", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newType("seconds", CommandParamType.INT),
+                CommandParameter.newEnum("reason", true, new String[]{plugin.text(null, "restart.reason.update"), plugin.text(null, "restart.reason.maintenance"), plugin.text(null, "restart.reason.fix")})});
         addCommandParameters("restartOther", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newEnum("what", new String[]{"cancel", "status"})});
         addCommandParameters("clean", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"clean"}), CommandParameter.newType("seconds", true, cn.nukkit.command.data.CommandParamType.INT)});
         addCommandParameters("cleanCancel", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"clean"}), CommandParameter.newEnum("cancel", new String[]{"cancel"})});
@@ -124,13 +130,20 @@ public final class AnchorCommand extends Command {
                 send(sender, "restart.next", Main.restartTime(t, restarter.zone()));
                 send(sender, "restart.in", plugin.duration(sender, left), Readable.number(left));
             }, () -> send(sender, "restart.none"));
-            case "cancel" -> { restarter.cancel(); plugin.log("restartCancelled", sender.getName()); send(sender, "restart.cancelled"); }
+            case "cancel" -> {
+                restarter.cancel();
+                plugin.log("restartCancelled", sender.getName());
+                plugin.discord(plugin.text(null, "restart.discordCancelled"));
+                send(sender, "restart.cancelled");
+            }
             default -> {
                 long seconds;
                 try { seconds = Long.parseLong(what); } catch (NumberFormatException notANumber) { send(sender, "cmd.usage"); return; }
                 if (seconds < 1 || seconds > 86_400) { send(sender, "cmd.usage"); return; }
-                restarter.restartIn(seconds);
+                String reason = RestartReason.orDefault(String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length)), plugin.text(null, "restart.reason.default"));
+                restarter.restartIn(seconds, reason);
                 plugin.log("restartPlanned", sender.getName(), Readable.number(seconds));
+                plugin.discord(plugin.text(null, "restart.discordPlanned", plugin.duration(null, seconds), reason));
                 send(sender, "restart.set", Readable.number(seconds));
             }
         }

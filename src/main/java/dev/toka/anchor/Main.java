@@ -291,6 +291,11 @@ public final class Main extends PluginBase {
     /** A record line: in the console, and in the Discord command channel (the record channel) when tokaDiscordLink is there. */
     public void record(String line) {
         getLogger().info(line);
+        discord(line);
+    }
+
+    /** Only the Discord command channel, for a line whose console version was already written. */
+    public void discord(String line) {
         var link = getServer().getPluginManager().getPlugin("tokaDiscordLink");
         if (link == null || !link.isEnabled()) return;
         try {
