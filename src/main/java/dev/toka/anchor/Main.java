@@ -57,7 +57,17 @@ public final class Main extends PluginBase {
     private final List<Command> commands = new ArrayList<>();
     private final Map<String, Messages> languages = new HashMap<>();
 
+    private StatusFile statusFile;
+
+    private java.util.Map<String, Object> statusFields() {
+        var m = new java.util.LinkedHashMap<String, Object>();
+        m.put("online", getServer().getOnlinePlayers().size());
+        m.put("nextRestart", restarter == null ? "off" : restarter.target().map(Object::toString).orElse(""));
+        return m;
+    }
+
     @Override public void onEnable() {
+        statusFile = StatusFile.start(this, this::statusFields);
         saveDefaultConfig();
         try {
             var config = getConfig();
@@ -168,7 +178,10 @@ public final class Main extends PluginBase {
     }
 
     /** Logs a line from the language file (log.*) to the console. */
-    public void log(String key, Object... args) { getLogger().info(text(null, "log." + key, args)); }
+    public void log(String key, Object... args) {
+        if (statusFile != null) statusFile.work(key);
+        getLogger().info(text(null, "log." + key, args));
+    }
 
     public Access access() { return access; }
 
