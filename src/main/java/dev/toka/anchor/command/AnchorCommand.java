@@ -45,7 +45,10 @@ public final class AnchorCommand extends Command {
                 CommandParameter.newType("reason", true, CommandParamType.MESSAGE)});
         addCommandParameters("restartPick", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newType("seconds", CommandParamType.INT),
                 CommandParameter.newEnum("reason", true, new String[]{plugin.text(null, "restart.reason.update"), plugin.text(null, "restart.reason.maintenance"), plugin.text(null, "restart.reason.fix")})});
-        addCommandParameters("restartOther", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newEnum("what", new String[]{"cancel", "status"})});
+        addCommandParameters("reloadIn", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"reload"}), CommandParameter.newType("seconds", CommandParamType.INT),
+                CommandParameter.newType("reason", true, CommandParamType.MESSAGE)});
+        addCommandParameters("reloadCancel", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"reload"}), CommandParameter.newEnum("what", new String[]{"cancel", "plan"})});
+        addCommandParameters("restartOther", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newEnum("what", new String[]{"cancel", "status", "plan"})});
         addCommandParameters("clean", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"clean"}), CommandParameter.newType("seconds", true, cn.nukkit.command.data.CommandParamType.INT)});
         addCommandParameters("cleanCancel", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"clean"}), CommandParameter.newEnum("cancel", new String[]{"cancel"})});
         addCommandParameters("kill", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"kill"}), CommandParameter.newType("player", CommandParamType.TARGET)});
@@ -60,7 +63,7 @@ public final class AnchorCommand extends Command {
                 new HelpPages.Section("basics", null, List.of("helpCmd")),
                 new HelpPages.Section("ban", "tokaanchor.ban", List.of("b", "bTimed", "ub", "list", "status", "fallback")),
                 new HelpPages.Section("link", "tokaanchor.ban", List.of("link", "linkRule")),
-                new HelpPages.Section("upkeep", "tokaanchor.admin", List.of("restart", "restartStatus", "restartCancel", "clean", "maintenance", "kill", "run", "runList", "runCancel", "access", "reload")),
+                new HelpPages.Section("upkeep", "tokaanchor.admin", List.of("restart", "restartStatus", "restartCancel", "reloadPlan", "clean", "maintenance", "kill", "run", "runList", "runCancel", "access", "reload")),
                 new HelpPages.Section("settings", "tokaanchor.admin", List.of("accessCfg", "enterPerm", "keepmode", "cleanCfg", "afkCfg", "restartCfg", "maintCfg")),
                 new HelpPages.Section("perms", "tokaanchor.admin", List.of("permList"))), plugin::text);
         menu = new AdminMenu(plugin, bans, actions, this, help);
@@ -85,7 +88,10 @@ public final class AnchorCommand extends Command {
                 var kind = switch (action) { case "ban" -> BanCommand.Kind.BAN; case "unban" -> BanCommand.Kind.LIFT; case "list" -> BanCommand.Kind.LIST; default -> BanCommand.Kind.LINK; };
                 banCommands.get(kind).execute(sender, label, Arrays.copyOfRange(args, 1, args.length));
             }
-            case "reload" -> { if (admin(sender)) { plugin.reload(); plugin.log("reloaded"); send(sender, "reload.done"); } }
+            case "reload" -> {
+                if (!admin(sender)) break;
+                if (args.length > 1) { reloadPlugins(sender, args); break; }
+                { plugin.reload(); plugin.log("reloaded"); send(sender, "reload.done"); } }
             case "access" -> { if (admin(sender)) access(sender, args.length > 1 ? args[1] : ""); }
             case "help" -> help.show(sender, args.length > 1 ? Arrays.copyOfRange(args, 1, args.length) : new String[0]);
             case "status" -> {
@@ -120,6 +126,26 @@ public final class AnchorCommand extends Command {
         }
     }
 
+    /** /anchor reload <seconds> [reason] plans a reload of all plugins; /anchor reload cancel drops it. */
+    void reloadPlugins(CommandSender sender, String[] args) {
+        var planned = plugin.pluginReload();
+        if (args[1].equalsIgnoreCase("cancel")) {
+            if (!planned.cancel()) { send(sender, "reload.none"); return; }
+            plugin.log("reloadCancelled", sender.getName());
+            plugin.broadcast("reload.cancelled");
+            plugin.discordChat(plugin.text(null, "reload.discordCancelled"));
+            return;
+        }
+        long seconds;
+        if (args[1].equalsIgnoreCase("plan")) seconds = plugin.defaultNotice();
+        else try { seconds = Long.parseLong(args[1]); } catch (NumberFormatException notANumber) { send(sender, "reload.usage"); return; }
+        if (seconds < 1 || seconds > 3600) { send(sender, "reload.usage"); return; }
+        String reason = RestartReason.orDefault(String.join(" ", Arrays.copyOfRange(args, 2, args.length)), plugin.text(null, "reload.reasonDefault"));
+        plugin.log("reloadPlanned", sender.getName(), Readable.number(seconds));
+        planned.planIn(seconds, reason);
+        send(sender, "reload.set", Readable.number(seconds));
+    }
+
     void restart(CommandSender sender, String[] args) {
         var restarter = plugin.restarter();
         if (restarter == null) { send(sender, "restart.off"); return; }
@@ -134,16 +160,19 @@ public final class AnchorCommand extends Command {
                 restarter.cancel();
                 plugin.log("restartCancelled", sender.getName());
                 plugin.discord(plugin.text(null, "restart.discordCancelled"));
+                plugin.discordChat(plugin.text(null, "restart.discordCancelled"));
                 send(sender, "restart.cancelled");
             }
             default -> {
                 long seconds;
-                try { seconds = Long.parseLong(what); } catch (NumberFormatException notANumber) { send(sender, "cmd.usage"); return; }
+                if (what.equals("plan")) seconds = plugin.defaultNotice();
+                else try { seconds = Long.parseLong(what); } catch (NumberFormatException notANumber) { send(sender, "cmd.usage"); return; }
                 if (seconds < 1 || seconds > 86_400) { send(sender, "cmd.usage"); return; }
                 String reason = RestartReason.orDefault(String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length)), plugin.text(null, "restart.reason.default"));
                 restarter.restartIn(seconds, reason);
                 plugin.log("restartPlanned", sender.getName(), Readable.number(seconds));
                 plugin.discord(plugin.text(null, "restart.discordPlanned", plugin.duration(null, seconds), reason));
+                plugin.discordChat(plugin.text(null, "restart.discordPlanned", plugin.duration(null, seconds), reason));
                 send(sender, "restart.set", Readable.number(seconds));
             }
         }

@@ -80,6 +80,17 @@ clean:
   none: "§e[Clean] No clean-up is counting."
   already: "§e[Clean] A clean-up is already counting."
 reload:
+  planned: "§e[Reload] Attention please: the server reloads its plugins in ${0}: ${1}. The screen may refresh for a moment, thank you for waiting."
+  countdown: "§e[Reload] The server reloads its plugins in ${0}: ${1}. Please wait a moment."
+  top: "§ePlugins reload in ${0}: ${1}"
+  now: "§b[Reload] The server is reloading its plugins, please wait."
+  set: "§a[Reload] Plugin reload planned in ${0} seconds."
+  cancelled: "§a[Reload] Cancelled, no reload."
+  none: "§e[Reload] No reload is planned."
+  usage: "§e[Reload] Usage: /anchor reload <seconds 1-3600> [reason] or /anchor reload cancel"
+  reasonDefault: "Plugin update"
+  discordPlanned: "[Reload] Reloading plugins in about ${0}: ${1}"
+  discordCancelled: "[Reload] Cancelled, no reload"
   done: "§a[Anchor] Settings and language reloaded."
 access:
   kick: "§e${0}"
@@ -114,7 +125,8 @@ help:
   fallback: "§e/anchor ban|unban <player> ... §7- §bThe same when another plugin owns /b or /ub"
   link: "§e/anchor link <player> §7- §bAccounts sharing an address or a device with this one"
   linkRule: "§7Directly linked = same address and device, banned along automatically; one match only is shown, never acted on (dorms and families share networks)."
-  restart: "§e/anchor restart <seconds> [reason] §7- §bPlan a restart in that many seconds (1-86400), with a countdown and the reason (default \"Routine update\", 60 characters at most)"
+  restart: "§e/anchor restart <seconds|plan> [reason] §7- §bPlan a restart in that many seconds (1-86400; plan = 5 seconds when one player or fewer is online, otherwise 60), with a countdown and the reason (default \"Routine update\", 60 characters at most)"
+  reloadPlan: "§e/anchor reload <seconds|plan> [reason] §7- §bPlan a reload of all plugins in that many seconds (1-3600; plan = 5 seconds when one player or fewer is online, otherwise 60), announced in the game and the Discord chat; /anchor reload cancel drops it; without arguments it only rereads this plugin's settings"
   restartStatus: "§e/anchor restart status §7- §bWhen the next restart is"
   restartCancel: "§e/anchor restart cancel §7- §bCancel a manual restart and return to the daily schedule"
   clean: "§e/anchor clean [seconds|cancel] §7- §bAfter a countdown, remove dropped items, orbs, projectiles and unnamed creatures (also /clean)"
@@ -233,6 +245,8 @@ log:
   banned: "§a${0}§b banned §a${1}§b, reason §a${2}"
   lifted: "§a${0}§b lifted §a${1}"
   restartCancelled: "§a${0}§b cancelled the manual restart"
+  reloadPlanned: "§a${0}§b planned a plugin reload in §a${1}§b seconds"
+  reloadCancelled: "§a${0}§b cancelled the plugin reload"
   restartPlanned: "§a${0}§b planned a restart in §a${1}§b seconds"
   scheduledRestart: "§bRestarting the server as scheduled"
   killed: "§a${0}§b killed §a${1}"
@@ -248,8 +262,14 @@ log:
   accessMode: "§a${0}§b set login access to §a${1}"
   reloaded: "§bSettings and language reloaded"
 console:
+  reload:
+    planned: "§eThe server reloads its plugins in §a${0}§e: ${1}"
+    countdown: "§eThe server reloads its plugins in §a${0}§e: ${1}"
+    now: "§bThe server is reloading its plugins"
+    cancelled: "§bReload cancelled"
   restart:
     countdown: "§eThe server restarts in §a${0}"
+    countdownWhy: "§eThe server restarts in §a${0}§e: ${1}"
     now: "§bThe server is restarting"
   clean:
     started: "§bClean-up in §a${0}"

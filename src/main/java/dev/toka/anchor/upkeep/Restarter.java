@@ -81,7 +81,8 @@ public final class Restarter {
             if ((last || steps.contains((int) Math.min(left, Integer.MAX_VALUE))) && left != announced) {
                 announced = left;
                 String span = plugin.duration(null, left);
-                if (!last) { if (reason == null) plugin.broadcast("restart.countdown", span); else plugin.broadcast("restart.countdownWhy", span, reason); }
+                if (!last) { if (reason == null) plugin.broadcast("restart.countdown", span); else plugin.broadcast("restart.countdownWhy", span, reason);
+                    plugin.discordChat(reason == null ? plugin.text(null, "restart.countdown", span) : plugin.text(null, "restart.countdownWhy", span, reason)); }
                 if (reason == null) plugin.top("restart.top", plugin.duration(null, left)); else plugin.top("restart.topWhy", plugin.duration(null, left), reason);
             }
             return;

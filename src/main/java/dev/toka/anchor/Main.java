@@ -44,6 +44,7 @@ public final class Main extends PluginBase {
     private DocumentStore store;
     private BanService bans;
     private Restarter restarter;
+    private dev.toka.anchor.upkeep.PluginReload pluginReload;
     private Cleaner cleaner;
     private dev.toka.anchor.upkeep.CleanCountdown cleanCountdown;
     private Maintenance maintenance;
@@ -258,6 +259,7 @@ public final class Main extends PluginBase {
 
     @Override public void onDisable() {
         if (cleanCountdown != null) cleanCountdown.shutdown();
+        if (pluginReload != null) pluginReload.cancel();
         if (restarter != null) restarter.shutdown();
         if (modes != null) modes.rememberAll(getServer().getOnlinePlayers().values());
         var map = getServer().getCommandMap();
@@ -277,6 +279,12 @@ public final class Main extends PluginBase {
 
     /** Null when restarts are not switched on. */
     public Restarter restarter() { return restarter; }
+
+    /** The notice time when none is given: 5 seconds when nobody else is there to warn, 60 when other players are online. */
+    public long defaultNotice() { return getServer().getOnlinePlayers().size() <= 1 ? 5 : 60; }
+
+    /** The planned plugin reload (/anchor reload <seconds> [reason]). */
+    public dev.toka.anchor.upkeep.PluginReload pluginReload() { if (pluginReload == null) pluginReload = new dev.toka.anchor.upkeep.PluginReload(this); return pluginReload; }
 
     public Cleaner cleaner() { return cleaner; }
 
@@ -308,13 +316,18 @@ public final class Main extends PluginBase {
     }
 
     /** Only the Discord command channel, for a line whose console version was already written. */
-    public void discord(String line) {
+    public void discord(String line) { discord(line, "cmd"); }
+
+    /** The Discord chat channel, for what every player should read: a restart plan and its countdown with the reason. */
+    public void discordChat(String line) { discord(line, null); }
+
+    private void discord(String line, String channel) {
         var link = getServer().getPluginManager().getPlugin("tokaDiscordLink");
         if (link == null || !link.isEnabled()) return;
         try {
             Class.forName("dev.toka.discord.api.DiscordLink", true, link.getClass().getClassLoader())
                     .getMethod("sendMessage", String.class, String.class)
-                    .invoke(null, cn.nukkit.utils.TextFormat.clean("[tokaAnchor] " + line), "cmd");
+                    .invoke(null, cn.nukkit.utils.TextFormat.clean("[tokaAnchor] " + line), channel == null ? "msg" : channel);
         } catch (ReflectiveOperationException | LinkageError unavailable) { /* Discord is optional */ }
     }
 
