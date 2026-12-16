@@ -12,6 +12,7 @@ Nukkit 伺服器管理插件：封禁與關聯帳號、排程重啟、清理、�
 | `/anchor list [頁]`、`/anchor link <玩家>` | 封禁名單、關聯帳號 | `tokaanchor.ban` |
 | `/anchor restart <秒\|plan> [原因]` | 排定重啟，`status` 查看、`cancel` 取消 | `tokaanchor.admin` |
 | `/anchor clean [秒\|cancel]` | 清理掉落物、經驗球、投射物與未命名生物 | `tokaanchor.admin` |
+| `/anchor kill <玩家>` | 讓線上玩家死亡 | `tokaanchor.admin` |
 | `/anchor maintenance <on\|off> [訊息]` | 維護模式 | `tokaanchor.admin` |
 | `/anchor access <open\|linked>` | 切換登入限制 | `tokaanchor.admin` |
 
@@ -88,6 +89,7 @@ Admins type `/anchor` for the management window; `/anchor help [page]` lists eve
 | `/anchor restart <seconds\|plan> [reason]` | Schedule a restart; `status`, `cancel` | `tokaanchor.admin` |
 | `/anchor reload <seconds\|plan> [reason]` | Schedule a reload of all plugins; without arguments rereads this plugin only | `tokaanchor.admin` |
 | `/anchor clean [seconds\|cancel]` | Remove dropped items, orbs, projectiles and unnamed creatures | `tokaanchor.admin` |
+| `/anchor kill <player>` | Kill an online player | `tokaanchor.admin` |
 | `/anchor maintenance <on\|off> [message]` | Maintenance mode | `tokaanchor.admin` |
 | `/anchor access <open\|linked>` | Login restriction | `tokaanchor.admin` |
 | `/c <player> <command>` | Run a command as a player; queued for offline players when tokaProfiles knows them | `tokaanchor.admin` |
