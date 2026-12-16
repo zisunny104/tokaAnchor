@@ -36,7 +36,7 @@ public final class BanCommand extends Command {
         getCommandParameters().clear();
         switch (kind) {
             case BAN -> {
-                addCommandParameters("preset", new CommandParameter[]{CommandParameter.newType("player", CommandParamType.TARGET), CommandParameter.newEnum("length", Span.PRESETS),
+                addCommandParameters("preset", new CommandParameter[]{CommandParameter.newType("player", CommandParamType.TARGET), CommandParameter.newEnum("length", unique(Span.PRESETS)),
                         CommandParameter.newType("reason", CommandParamType.MESSAGE)});
                 addCommandParameters("timed", new CommandParameter[]{CommandParameter.newType("player", CommandParamType.TARGET), CommandParameter.newType("length", CommandParamType.STRING),
                         CommandParameter.newType("reason", CommandParamType.MESSAGE)});
@@ -98,5 +98,10 @@ public final class BanCommand extends Command {
         send(sender, "link.header", args[0]);
         related.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry ->
                 send(sender, "link.row", entry.getKey(), plugin.text(sender, "link." + entry.getValue().name().toLowerCase())));
+    }
+
+    /** The client merges enums by name, so the name is made from the values. */
+    private static cn.nukkit.command.data.CommandEnum unique(String... values) {
+        return new cn.nukkit.command.data.CommandEnum("toka_" + String.join("_", values), values);
     }
 }

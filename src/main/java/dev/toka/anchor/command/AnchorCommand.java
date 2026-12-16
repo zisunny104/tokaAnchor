@@ -27,37 +27,37 @@ public final class AnchorCommand extends Command {
         this.plugin = plugin;
         setPermission("tokaanchor.use;tokaanchor.ban;tokaanchor.admin");
         getCommandParameters().clear();
-        addCommandParameters("help", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"help"}), CommandParameter.newType("page", true, CommandParamType.INT)});
-        addCommandParameters("reload", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"reload"})});
-        addCommandParameters("access", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"access"}), CommandParameter.newEnum("mode", new String[]{"open", "linked"})});
-        addCommandParameters("ban", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"ban"}), CommandParameter.newType("player", CommandParamType.TARGET),
-                CommandParameter.newEnum("length", dev.toka.anchor.ban.Span.PRESETS), CommandParameter.newType("reason", CommandParamType.MESSAGE)});
-        addCommandParameters("banTimed", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"ban"}), CommandParameter.newType("player", CommandParamType.TARGET),
+        addCommandParameters("help", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"help"})), CommandParameter.newType("page", true, CommandParamType.INT)});
+        addCommandParameters("reload", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"reload"}))});
+        addCommandParameters("access", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"access"})), CommandParameter.newEnum("mode", unique(new String[]{"open", "linked"}))});
+        addCommandParameters("ban", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"ban"})), CommandParameter.newType("player", CommandParamType.TARGET),
+                CommandParameter.newEnum("length", unique(dev.toka.anchor.ban.Span.PRESETS)), CommandParameter.newType("reason", CommandParamType.MESSAGE)});
+        addCommandParameters("banTimed", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"ban"})), CommandParameter.newType("player", CommandParamType.TARGET),
                 CommandParameter.newType("length", CommandParamType.STRING), CommandParameter.newType("reason", CommandParamType.MESSAGE)});
-        addCommandParameters("banForever", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"ban"}), CommandParameter.newType("player", CommandParamType.TARGET),
+        addCommandParameters("banForever", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"ban"})), CommandParameter.newType("player", CommandParamType.TARGET),
                 CommandParameter.newType("reason", CommandParamType.MESSAGE)});
-        addCommandParameters("unban", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"unban", "link"}), CommandParameter.newType("player", CommandParamType.TARGET)});
-        addCommandParameters("list", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"list"}), CommandParameter.newType("page", true, CommandParamType.INT)});
-        addCommandParameters("status", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"status"})});
-        addCommandParameters("restartIn", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newType("seconds", CommandParamType.INT)});
+        addCommandParameters("unban", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"unban", "link"})), CommandParameter.newType("player", CommandParamType.TARGET)});
+        addCommandParameters("list", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"list"})), CommandParameter.newType("page", true, CommandParamType.INT)});
+        addCommandParameters("status", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"status"}))});
+        addCommandParameters("restartIn", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"restart"})), CommandParameter.newType("seconds", CommandParamType.INT)});
         // The reason is free text; the common ones are offered as a list in a second form.
-        addCommandParameters("restartWhy", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newType("seconds", CommandParamType.INT),
+        addCommandParameters("restartWhy", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"restart"})), CommandParameter.newType("seconds", CommandParamType.INT),
                 CommandParameter.newType("reason", true, CommandParamType.MESSAGE)});
-        addCommandParameters("restartPick", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newType("seconds", CommandParamType.INT),
-                CommandParameter.newEnum("reason", true, new String[]{plugin.text(null, "restart.reason.update"), plugin.text(null, "restart.reason.maintenance"), plugin.text(null, "restart.reason.fix")})});
-        addCommandParameters("reloadIn", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"reload"}), CommandParameter.newType("seconds", CommandParamType.INT),
+        addCommandParameters("restartPick", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"restart"})), CommandParameter.newType("seconds", CommandParamType.INT),
+                CommandParameter.newEnum("reason", true, unique(new String[]{plugin.text(null, "restart.reason.update"), plugin.text(null, "restart.reason.maintenance"), plugin.text(null, "restart.reason.fix")}))});
+        addCommandParameters("reloadIn", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"reload"})), CommandParameter.newType("seconds", CommandParamType.INT),
                 CommandParameter.newType("reason", true, CommandParamType.MESSAGE)});
-        addCommandParameters("reloadCancel", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"reload"}), CommandParameter.newEnum("what", new String[]{"cancel", "plan"})});
-        addCommandParameters("restartOther", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"restart"}), CommandParameter.newEnum("what", new String[]{"cancel", "status", "plan"})});
-        addCommandParameters("clean", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"clean"}), CommandParameter.newType("seconds", true, cn.nukkit.command.data.CommandParamType.INT)});
-        addCommandParameters("cleanCancel", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"clean"}), CommandParameter.newEnum("cancel", new String[]{"cancel"})});
-        addCommandParameters("kill", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"kill"}), CommandParameter.newType("player", CommandParamType.TARGET)});
-        addCommandParameters("run", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"run"}), CommandParameter.newType("player", CommandParamType.TARGET),
+        addCommandParameters("reloadCancel", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"reload"})), CommandParameter.newEnum("what", unique(new String[]{"cancel", "plan"}))});
+        addCommandParameters("restartOther", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"restart"})), CommandParameter.newEnum("what", unique(new String[]{"cancel", "status", "plan"}))});
+        addCommandParameters("clean", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"clean"})), CommandParameter.newType("seconds", true, cn.nukkit.command.data.CommandParamType.INT)});
+        addCommandParameters("cleanCancel", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"clean"})), CommandParameter.newEnum("cancel", unique(new String[]{"cancel"}))});
+        addCommandParameters("kill", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"kill"})), CommandParameter.newType("player", CommandParamType.TARGET)});
+        addCommandParameters("run", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"run"})), CommandParameter.newType("player", CommandParamType.TARGET),
                 CommandParameter.newType("command", CommandParamType.RAWTEXT)});
-        addCommandParameters("runList", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"run"}), CommandParameter.newEnum("what", new String[]{"list"}), CommandParameter.newType("player", true, CommandParamType.TARGET)});
-        addCommandParameters("runCancel", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"run"}), CommandParameter.newEnum("what", new String[]{"cancel"}), CommandParameter.newType("player", CommandParamType.TARGET)});
-        addCommandParameters("maintenance", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"maintenance"}),
-                CommandParameter.newEnum("state", new String[]{"on", "off"}), CommandParameter.newType("message", true, CommandParamType.MESSAGE)});
+        addCommandParameters("runList", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"run"})), CommandParameter.newEnum("what", unique(new String[]{"list"})), CommandParameter.newType("player", true, CommandParamType.TARGET)});
+        addCommandParameters("runCancel", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"run"})), CommandParameter.newEnum("what", unique(new String[]{"cancel"})), CommandParameter.newType("player", CommandParamType.TARGET)});
+        addCommandParameters("maintenance", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"maintenance"})),
+                CommandParameter.newEnum("state", unique(new String[]{"on", "off"})), CommandParameter.newType("message", true, CommandParamType.MESSAGE)});
         this.banCommands = banCommands;
         help = new HelpPages("anchor", List.of(
                 new HelpPages.Section("basics", null, List.of("helpCmd")),
@@ -279,5 +279,10 @@ public final class AnchorCommand extends Command {
         } else {
             send(sender, "maintenance.off");
         }
+    }
+
+    /** The client merges enums by name, so the name is made from the values. */
+    private static cn.nukkit.command.data.CommandEnum unique(String... values) {
+        return new cn.nukkit.command.data.CommandEnum("toka_" + String.join("_", values), values);
     }
 }

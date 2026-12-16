@@ -16,7 +16,7 @@ public final class CleanCommand extends Command {
         setPermission("tokaanchor.admin");
         getCommandParameters().clear();
         addCommandParameters("start", new CommandParameter[]{CommandParameter.newType("seconds", true, cn.nukkit.command.data.CommandParamType.INT)});
-        addCommandParameters("cancel", new CommandParameter[]{CommandParameter.newEnum("action", new String[]{"cancel"})});
+        addCommandParameters("cancel", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"cancel"}))});
     }
 
     @Override public boolean execute(CommandSender sender, String label, String[] args) {
@@ -32,5 +32,10 @@ public final class CleanCommand extends Command {
         }
         if (!countdown.start(seconds)) sender.sendMessage(plugin.text(sender, "clean.already"));
         return true;
+    }
+
+    /** The client merges enums by name, so the name is made from the values. */
+    private static cn.nukkit.command.data.CommandEnum unique(String... values) {
+        return new cn.nukkit.command.data.CommandEnum("toka_" + String.join("_", values), values);
     }
 }
