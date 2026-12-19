@@ -46,6 +46,8 @@ Nukkit 伺服器管理插件：封禁與關聯帳號、排程重啟、清理、�
 - 原因只說大類，不透露內部細節（路徑、版本號、玩家資料、安全相關）。範例：「例行更新」、「套用更新」、「維護」、「修正問題」、「效能調整」。不要寫：「修補 xxx 漏洞」、「升級到 1.2.3」、「/home/... 檔案損毀」、「某某玩家的資料出錯」。
 - Tab 補全可選「套用更新」「維護」「修正問題」，也可自行輸入。
 
+補齊顯示 `permanent`，`perm` 仍可輸入。`commands.hide-aliases` 只整理顯示，不取消已註冊的簡寫。
+
 ## 依賴
 
 ### 必要
@@ -115,6 +117,3 @@ Bundled libraries are listed in the Chinese section above. Java version: see `po
 ## License
 
 [GNU General Public License v3.0](LICENSE). Copyright © zisunny104 and contributors.
-
-
-子指令補齊只顯示標準寫法；永久期限顯示 `permanent`，舊寫法 `perm` 仍可手動輸入。`commands.hide-aliases` 只整理客戶端指令清單，不移除伺服器已註冊的簡寫。
