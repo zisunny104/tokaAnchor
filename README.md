@@ -115,3 +115,6 @@ Bundled libraries are listed in the Chinese section above. Java version: see `po
 ## License
 
 [GNU General Public License v3.0](LICENSE). Copyright © zisunny104 and contributors.
+
+
+子指令補齊只顯示標準寫法；永久期限顯示 `permanent`，舊寫法 `perm` 仍可手動輸入。`commands.hide-aliases` 只整理客戶端指令清單，不移除伺服器已註冊的簡寫。

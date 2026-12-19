@@ -189,4 +189,9 @@ public class AnchorTest {
         assertEquals("45s", Readable.span(45, unit));
         assertEquals("0s", Readable.span(0, unit));
     }
-}
+    @Test public void permanentIsSuggestedButBothSpellingsRemainAccepted() {
+        assertTrue(java.util.Arrays.asList(Span.PRESETS).contains("permanent"));
+        assertFalse(java.util.Arrays.asList(Span.PRESETS).contains("perm"));
+        assertEquals(Long.valueOf(-1L), Span.parse("perm"));
+        assertEquals(Long.valueOf(-1L), Span.parse("PERMANENT"));
+    }}
