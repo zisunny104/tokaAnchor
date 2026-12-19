@@ -76,6 +76,7 @@ final class AdminMenu {
         for (int i = 0; i < labels.length; i++) window.addButton(Ui.button(t(p, "ui.menu." + labels[i]), icons[i]));
         window.addButton(Ui.button(t(p, "ui.close"), null));
         ui.show(p, window, answer -> {
+            if (!may(p, "tokaanchor.admin")) return;
             switch (clicked(answer)) {
                 case 0 -> bans(p, "", 0);
                 case 1 -> newBan(p);
@@ -116,7 +117,8 @@ final class AdminMenu {
             actionsList.add(() -> detail(p, ban.name()));
         }
         if (current < pages - 1) { window.addButton(Ui.button(t(p, "ui.next"), null)); actionsList.add(() -> bans(p, query, current + 1)); }
-        ui.show(p, window, answer -> { int id = clicked(answer); if (id >= 0 && id < actionsList.size()) actionsList.get(id).run(); });
+        ui.show(p, window, answer -> {
+            if (!may(p, "tokaanchor.admin")) return; int id = clicked(answer); if (id >= 0 && id < actionsList.size()) actionsList.get(id).run(); });
     }
 
     private void search(Player p, String query) {
@@ -127,6 +129,7 @@ final class AdminMenu {
     }
 
     private void detail(Player p, String name) {
+        if (!may(p, "tokaanchor.ban")) return;
         Ban ban = bans.book().active(name, System.currentTimeMillis()).orElse(null);
         if (ban == null) { bans(p, "", 0); return; }
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
@@ -149,9 +152,11 @@ final class AdminMenu {
         window.addButton(Ui.button(t(p, "ui.ban.lift"), "textures/ui/check"));
         window.addButton(Ui.button(t(p, "ui.close"), null));
         ui.show(p, window, answer -> {
+            if (!may(p, "tokaanchor.admin")) return;
             switch (clicked(answer)) {
                 case 0 -> bans(p, "", 0);
                 case 1 -> confirm(p, t(p, "ui.ban.confirm", ban.name()), () -> {
+                    if (!may(p, "tokaanchor.ban")) return;
                     try { actions.lift(p, ban.name()); } catch (IOException failure) { p.sendMessage(t(p, "cmd.failed", failure.getMessage())); }
                     bans(p, "", 0);
                 }, () -> detail(p, name));
@@ -162,7 +167,8 @@ final class AdminMenu {
 
     private void confirm(Player p, String body, Runnable yes, Runnable no) {
         var window = new FormWindowModal(t(p, "ui.confirm"), body, t(p, "ui.yes"), t(p, "ui.no"));
-        ui.show(p, window, answer -> { if (yes(answer)) yes.run(); else no.run(); });
+        ui.show(p, window, answer -> {
+            if (!may(p, "tokaanchor.admin")) return; if (yes(answer)) yes.run(); else no.run(); });
     }
 
     private void newBan(Player p) {
@@ -179,6 +185,7 @@ final class AdminMenu {
         window.addElement(new ElementInput(t(p, "ui.new.reason"), "", ""));
         window.addElement(new ElementToggle(t(p, "ui.new.linked"), bans.autoBan()));
         ui.show(p, window, answer -> {
+            if (!may(p, "tokaanchor.admin")) return;
             var response = (FormResponseCustom) answer;
             int picked = response.getDropdownResponse(1).getElementID();
             String typed = response.getInputResponse(2).trim();
@@ -186,6 +193,7 @@ final class AdminMenu {
             String reason = response.getInputResponse(5).trim();
             if (name.isEmpty() || reason.isEmpty()) { p.sendMessage(t(p, "ui.new.missing")); return; }
             Long length = Span.parse(Span.PRESETS[response.getDropdownResponse(4).getElementID()]);
+            if (!may(p, "tokaanchor.ban")) return;
             try { actions.ban(p, name, reason, length == null || length < 0 ? null : length, response.getToggleResponse(6)); }
             catch (IOException failure) { p.sendMessage(t(p, "cmd.failed", failure.getMessage())); }
         });
@@ -211,6 +219,7 @@ final class AdminMenu {
         window.addElement(new ElementDropdown(t(p, "ui.restart.action"), List.of(t(p, "ui.restart.plan"), t(p, "ui.restart.cancel"))));
         window.addElement(new ElementSlider(t(p, "ui.restart.minutes"), 1, 120, 1, 5));
         ui.show(p, window, answer -> {
+            if (!may(p, "tokaanchor.admin")) return;
             var response = (FormResponseCustom) answer;
             boolean plan = response.getDropdownResponse(2).getElementID() == 0;
             int minutes = (int) response.getSliderResponse(3);
@@ -235,6 +244,7 @@ final class AdminMenu {
         window.addElement(new ElementHeader(t(p, "ui.clean.run")));
         window.addElement(new ElementToggle(t(p, "ui.clean.now"), false));
         ui.show(p, window, answer -> {
+            if (!may(p, "tokaanchor.admin")) return;
             var response = (FormResponseCustom) answer;
             plugin.setCleanKinds(response.getToggleResponse(1), response.getToggleResponse(2), response.getToggleResponse(3), response.getToggleResponse(4));
             p.sendMessage(t(p, "ui.clean.saved"));
@@ -253,6 +263,7 @@ final class AdminMenu {
         window.addElement(new ElementToggle(t(p, "ui.maint.on"), mode.on()));
         window.addElement(new ElementInput(t(p, "ui.maint.message"), "", mode.message()));
         ui.show(p, window, answer -> {
+            if (!may(p, "tokaanchor.admin")) return;
             var response = (FormResponseCustom) answer;
             boolean on = response.getToggleResponse(1);
             String message = response.getInputResponse(2).trim();
@@ -272,6 +283,7 @@ final class AdminMenu {
         window.addElement(new ElementDropdown(t(p, "ui.access.mode"), List.of(t(p, "ui.access.open"), t(p, "ui.access.linked")), plugin.access().restricted() ? 1 : 0));
         window.addElement(new ElementLabel(t(p, "ui.access.warn")));
         ui.show(p, window, answer -> {
+            if (!may(p, "tokaanchor.admin")) return;
             boolean linked = ((FormResponseCustom) answer).getDropdownResponse(1).getElementID() == 1;
             if (linked == plugin.access().restricted()) { open(p); return; }
             if (linked) confirm(p, t(p, "ui.access.confirm"), () -> applyAccess(p, true), () -> access(p));
@@ -292,6 +304,7 @@ final class AdminMenu {
         window.addButton(Ui.button(t(p, "ui.back"), null));
         for (String id : ids) window.addButton(Ui.button(t(p, "help.topic." + id), null));
         ui.show(p, window, answer -> {
+            if (!may(p, "tokaanchor.admin")) return;
             int id = clicked(answer);
             if (id == 0) { open(p); return; }
             if (id - 1 >= ids.size()) return;
