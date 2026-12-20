@@ -281,3 +281,10 @@ console:
     started: "§a${0}§b 後清理掉落物"
     cancelled: "§b已取消清理"
     done: "§b已清理 §a${0}§b 個掉落物、§a${1}§b 隻生物、§a${2}§b 個經驗球"
+
+
+entry:
+  description: '伺服器封禁、關聯帳號、排程重啟、清理與登入限制。'
+  help: '/anchor help 查看指令說明'
+  playerOnly: '只能在遊戲內使用。'
+  admin: '/anchor admin 開啟管理視窗'

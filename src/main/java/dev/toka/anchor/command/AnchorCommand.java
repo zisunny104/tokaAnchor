@@ -28,6 +28,7 @@ public final class AnchorCommand extends Command {
         setPermission("tokaanchor.use;tokaanchor.ban;tokaanchor.admin");
         getCommandParameters().clear();
         addCommandParameters("help", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"help"})), CommandParameter.newType("page", true, CommandParamType.INT)});
+        addCommandParameters("admin", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"admin"}))});
         addCommandParameters("reload", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"reload"}))});
         addCommandParameters("access", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"access"})), CommandParameter.newEnum("mode", unique(new String[]{"open", "linked"}))});
         addCommandParameters("ban", new CommandParameter[]{CommandParameter.newEnum("action", unique(new String[]{"ban"})), CommandParameter.newType("player", CommandParamType.TARGET),
@@ -81,7 +82,12 @@ public final class AnchorCommand extends Command {
 
     @Override public boolean execute(CommandSender sender, String label, String[] args) {
         if (!testPermissionSilent(sender)) { send(sender, "cmd.denied"); return true; }
-        if (args.length == 0 && sender instanceof Player player && sender.hasPermission("tokaanchor.admin")) { menu.open(player); return true; }
+        if (args.length == 0) {
+            send(sender,"entry.description");
+            send(sender,"entry.help");
+            if (sender instanceof cn.nukkit.Player && (sender.hasPermission("tokaanchor.admin"))) send(sender,"entry.admin");
+            return true;
+        }
         String action = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         switch (action) {
             case "ban", "unban", "list", "link" -> {
@@ -93,6 +99,11 @@ public final class AnchorCommand extends Command {
                 if (args.length > 1) { reloadPlugins(sender, args); break; }
                 { plugin.reload(); plugin.log("reloaded"); send(sender, "reload.done"); } }
             case "access" -> { if (admin(sender)) access(sender, args.length > 1 ? args[1] : ""); }
+            case "admin" -> {
+                if (!admin(sender)) break;
+                if (args.length != 1) { send(sender,"entry.help"); break; }
+                if (sender instanceof Player player) menu.open(player); else send(sender,"entry.playerOnly");
+            }
             case "help" -> help.show(sender, args.length > 1 ? Arrays.copyOfRange(args, 1, args.length) : new String[0]);
             case "status" -> {
                 if (!sender.hasPermission("tokaanchor.ban")) { send(sender, "cmd.denied"); break; }

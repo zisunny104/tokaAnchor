@@ -275,3 +275,10 @@ console:
     started: "§bClean-up in §a${0}"
     cancelled: "§bClean-up cancelled"
     done: "§bCleaned §a${0}§b items, §a${1}§b creatures, §a${2}§b experience orbs"
+
+
+entry:
+  description: 'Server bans, linked accounts, scheduled restarts, cleanup and login restrictions.'
+  help: '/anchor help View commands'
+  playerOnly: 'This command is only available in game.'
+  admin: '/anchor admin Open administration'

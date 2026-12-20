@@ -1,6 +1,6 @@
 # tokaAnchor
 
-Nukkit 伺服器管理插件：封禁與關聯帳號、排程重啟、清理、維護模式、登入限制。管理員直接輸入 `/anchor` 開啟管理視窗；完整指令見 `/anchor help [頁]`。
+Nukkit 伺服器管理插件：封禁與關聯帳號、排程重啟、清理、維護模式、登入限制。管理員輸入 `/anchor admin` 開啟管理視窗；完整指令見 `/anchor help [頁]`。
 
 [English](#english)
 
@@ -82,7 +82,7 @@ Server administration for Nukkit: bans and linked accounts, scheduled restarts, 
 
 Set `language: en-US` in `config.yml` for English in-game text.
 
-Admins type `/anchor` for the management window; `/anchor help [page]` lists everything.
+Admins type `/anchor admin` for the management window; `/anchor help [page]` lists everything.
 
 | Command | Purpose | Permission |
 |---|---|---|
@@ -117,3 +117,10 @@ Bundled libraries are listed in the Chinese section above. Java version: see `po
 ## License
 
 [GNU General Public License v3.0](LICENSE). Copyright © zisunny104 and contributors.
+
+
+## 指令入口
+
+`/anchor` 顯示插件簡介與可用入口，`/anchor help` 查看完整指令說明。
+`/anchor admin` 開啟管理視窗，需具備對應管理權限。
+後台使用文字指令；視窗需在遊戲內開啟。
