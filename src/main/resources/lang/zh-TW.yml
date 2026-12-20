@@ -118,7 +118,7 @@ help:
     upkeep: "管理指令"
     settings: "設定項目"
     perms: "權限節點"
-  helpCmd: "§e/anchor help [頁] §7- §b說明分頁；管理員直接輸入 /anchor 開管理視窗"
+  helpCmd: "§e/anchor help [頁] §7- §b說明分頁；管理員輸入 /anchor admin 開管理視窗"
   b: "§e/b <玩家> <原因...> §7- §b永久封禁，並一併封禁位址與裝置都相同的關聯帳號"
   bTimed: "§e/b <玩家> <時間> <原因...> §7- §b限時封禁；時間如 30m、12h、7d、2w，perm 為永久"
   ub: "§e/ub <玩家> §7- §b解除封禁"

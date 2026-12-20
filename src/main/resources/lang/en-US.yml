@@ -116,7 +116,7 @@ help:
     upkeep: "Upkeep commands"
     settings: "Settings"
     perms: "Permissions"
-  helpCmd: "§e/anchor help [page] §7- §bPaged help; administrators type /anchor alone for the admin window"
+  helpCmd: "§e/anchor help [page] §7- §bPaged help; administrators type /anchor admin for the admin window"
   b: "§e/b <player> <reason...> §7- §bBan for good, and ban linked accounts with the same address and device"
   bTimed: "§e/b <player> <length> <reason...> §7- §bBan for a time: 30m, 12h, 7d, 2w; perm is permanent"
   ub: "§e/ub <player> §7- §bLift a ban"
