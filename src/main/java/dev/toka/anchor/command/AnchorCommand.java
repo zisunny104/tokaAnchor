@@ -88,7 +88,7 @@ public final class AnchorCommand extends Command {
             if (sender instanceof cn.nukkit.Player && (sender.hasPermission("tokaanchor.admin"))) send(sender,"entry.admin");
             return true;
         }
-        String action = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
+        String action = args[0].toLowerCase(Locale.ROOT);
         switch (action) {
             case "ban", "unban", "list", "link" -> {
                 var kind = switch (action) { case "ban" -> BanCommand.Kind.BAN; case "unban" -> BanCommand.Kind.LIFT; case "list" -> BanCommand.Kind.LIST; default -> BanCommand.Kind.LINK; };

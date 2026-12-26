@@ -308,7 +308,6 @@ public final class Main extends PluginBase {
         return java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(moment.atZone(zone));
     }
 
-    /** A span as words in the sender's language, two units at most, for example "13 小時 44 分鐘". */
     /** A record line: in the console, and in the Discord command channel (the record channel) when tokaDiscordLink is there. */
     public void record(String line) {
         getLogger().info(line);
@@ -318,7 +317,7 @@ public final class Main extends PluginBase {
     /** Only the Discord command channel, for a line whose console version was already written. */
     public void discord(String line) { discord(line, "cmd"); }
 
-    /** The Discord chat channel, for what every player should read: a restart plan and its countdown with the reason. */
+    /** The Discord chat channel, for what every player should read: a planned restart or plugin reload and its countdown. */
     public void discordChat(String line) { discord(line, null); }
 
     private void discord(String line, String channel) {
@@ -331,6 +330,7 @@ public final class Main extends PluginBase {
         } catch (ReflectiveOperationException | LinkageError unavailable) { /* Discord is optional */ }
     }
 
+    /** A span as words in the sender's language, two units at most, for example "13 小時 44 分鐘". */
     public String duration(CommandSender sender, long seconds) {
         return Readable.span(seconds, (unit, count) -> text(sender, "time." + unit, Readable.number(count)));
     }

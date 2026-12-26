@@ -4,8 +4,8 @@ import cn.nukkit.scheduler.TaskHandler;
 import dev.toka.anchor.Main;
 
 /**
- * A clean-up that tells everyone first and can be cancelled while it counts: the top of the screen every ten seconds, then every
- * second for the last five. Main thread only.
+ * A clean-up that tells everyone first and can be cancelled while it counts: a pinned line at the top of the screen shows the
+ * time left and changes every second. Main thread only.
  */
 public final class CleanCountdown {
     private final Main plugin;
@@ -24,8 +24,6 @@ public final class CleanCountdown {
     private static final String PIN = "tokaAnchor.clean";
 
     public boolean running() { return left >= 0; }
-
-    public int minimum() { return minimum; }
 
     /** Starts the countdown; false when one is already running. The time is never shorter than the configured minimum. */
     public boolean start(int seconds) {
@@ -76,7 +74,7 @@ public final class CleanCountdown {
         announce();
     }
 
-    /** One line at the top for everyone, with what would go if it ran now. */
+    /** One line at the top for everyone, with the time left. */
     private void announce() {
         plugin.pinTop(false, PIN, 0, "clean.top", plugin.duration(null, left));
     }

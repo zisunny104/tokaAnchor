@@ -21,7 +21,7 @@ public final class ModeKeeper implements Listener {
 
     private static boolean keeps(Player player) { return player.hasPermission(PERMISSION); }
 
-    /** Remembers the mode of everyone here who keeps it; called on quit and when the plugin stops */
+    /** Remembers the player's mode if they may keep it; called on quit and when the plugin stops */
     public void remember(Player player) {
         if (!keeps(player)) return;
         saved.set(player.getUniqueId().toString(), player.getGamemode());

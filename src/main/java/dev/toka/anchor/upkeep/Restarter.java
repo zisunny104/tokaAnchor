@@ -56,9 +56,7 @@ public final class Restarter {
     /** The next restart, or empty when none is planned. */
     public synchronized Optional<Instant> target() { return Optional.ofNullable(target); }
 
-    public synchronized void restartIn(long seconds) { restartIn(seconds, null); }
-
-    /** Same with the reason that goes into the countdown (already cleaned, see RestartReason). */
+    /** Plans a restart in place of the daily one; the reason goes into the countdown (already cleaned, see RestartReason). */
     public synchronized void restartIn(long seconds, String reason) {
         this.reason = reason == null || reason.isBlank() ? null : reason;
         target = Instant.now().plusSeconds(Math.max(1, seconds));

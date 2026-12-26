@@ -14,7 +14,10 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Optional;
 
-/** Refuses the login of a banned player, with a message that says why, since when and until when. */
+/**
+ * The check at login: maintenance mode first, then the login rule (access), then the bans. A banned player is told why, since when
+ * and until when.
+ */
 public final class GateListener implements Listener {
     private final Main plugin;
     private final BanService bans;

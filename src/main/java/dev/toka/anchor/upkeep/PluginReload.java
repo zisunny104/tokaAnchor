@@ -38,8 +38,6 @@ public final class PluginReload {
         return had;
     }
 
-    public synchronized boolean planned() { return target != null; }
-
     private synchronized void tick() {
         if (target == null) return;
         long left = RestartPlan.secondsLeft(target, Instant.now());
